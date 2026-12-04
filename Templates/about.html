@@ -1,49 +1,198 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "base.html" %}
 
-    <title>About - Urban Traffic Predictor</title>
+{% block title %}About | Urban Traffic Hotspot Predictor{% endblock %}
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-</head>
+{% block styles %}
+<style>
+.about-hero {
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    color: white;
+    padding: 72px 5%;
+    text-align: center;
+}
+.about-hero h1 { font-size: clamp(28px, 5vw, 44px); font-weight: 900; margin-bottom: 14px; }
+.about-hero p  { font-size: 17px; color: rgba(255,255,255,0.72); max-width: 580px; margin: 0 auto; line-height: 1.7; }
 
-<body>
+.about-body {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 60px 5%;
+}
 
-    <nav>
-        <h2>Urban Traffic Predictor</h2>
+.about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: start;
+}
 
-        <div>
-            <a href="/">Home</a>
-            <a href="/about">About</a>
+.about-text h2 { font-size: 26px; font-weight: 800; color: #0f172a; margin-bottom: 14px; }
+.about-text p  { color: #475569; line-height: 1.8; margin-bottom: 14px; font-size: 15px; }
+
+.tech-stack { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+
+.tech-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 15px; border-radius: 25px;
+    font-size: 13px; font-weight: 600;
+    background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+}
+
+.info-card {
+    background: white;
+    border-radius: 18px;
+    padding: 32px;
+    box-shadow: 0 4px 20px rgba(15,23,42,0.08);
+    border: 1px solid #e2e8f0;
+    margin-bottom: 22px;
+}
+
+.info-card h3 {
+    font-size: 18px; font-weight: 700; color: #0f172a;
+    margin-bottom: 22px; padding-bottom: 14px;
+    border-bottom: 2px solid #f1f5f9;
+}
+
+.info-row {
+    display: flex; align-items: flex-start; gap: 14px; margin-bottom: 18px;
+}
+.info-row:last-child { margin-bottom: 0; }
+
+.info-icon {
+    width: 38px; height: 38px;
+    background: #eff6ff; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; flex-shrink: 0;
+}
+
+.info-row h4 { font-size: 13px; font-weight: 600; color: #0f172a; margin-bottom: 3px; }
+.info-row p  { font-size: 13px; color: #64748b; line-height: 1.5; }
+
+.feat-checklist {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.feat-check {
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: 13px; color: #334155;
+}
+
+.feat-check i { color: #16a34a; margin-top: 2px; flex-shrink: 0; }
+
+.about-cta { text-align: center; margin-top: 48px; }
+
+@media (max-width: 768px) {
+    .about-grid        { grid-template-columns: 1fr; gap: 30px; }
+    .feat-checklist    { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header Banner -->
+<div class="about-hero">
+    <h1>About This Project 🚦</h1>
+    <p>Urban Traffic Hotspot Predictor — MCA Final Year Project by Khushi Singhal</p>
+</div>
+
+<div class="about-body">
+    <div class="about-grid">
+
+        <!-- Left: Description -->
+        <div class="about-text">
+            <h2>Project Overview</h2>
+            <p>
+                The <strong>Urban Traffic Hotspot Predictor</strong> is a web-based real-time traffic
+                monitoring and prediction system developed as an MCA Final Year Project. It integrates
+                live traffic data from the <strong>TomTom Traffic API</strong> with a
+                <strong>RandomForest Machine Learning model</strong> to analyze and predict urban traffic conditions.
+            </p>
+            <p>
+                The system monitors traffic parameters such as vehicle count, average speed, traffic
+                density, and congestion levels, and classifies them into Low, Medium, or High traffic
+                levels. The interactive dashboard provides live maps, analytical charts, hotspot reports,
+                and an intelligent alert system.
+            </p>
+            <p>
+                This project demonstrates the integration of modern web technologies, relational
+                database management, external API consumption, and machine learning — core skills
+                required of an MCA graduate working in the domain of smart city solutions.
+            </p>
+
+            <h2 style="margin-top:30px;">Technology Stack</h2>
+            <div class="tech-stack">
+                <span class="tech-badge">🐍 Python 3</span>
+                <span class="tech-badge">🌶️ Flask</span>
+                <span class="tech-badge">🗄️ MySQL</span>
+                <span class="tech-badge">🤖 Scikit-Learn</span>
+                <span class="tech-badge">🌍 TomTom API</span>
+                <span class="tech-badge">🗺️ Leaflet.js</span>
+                <span class="tech-badge">📊 Chart.js</span>
+                <span class="tech-badge">🐼 Pandas</span>
+                <span class="tech-badge">🔢 NumPy</span>
+                <span class="tech-badge">🔑 Werkzeug</span>
+            </div>
         </div>
-    </nav>
 
-    <div class="container">
+        <!-- Right: Info cards -->
+        <div>
+            <div class="info-card">
+                <h3>👩‍💻 Developer Info</h3>
+                <div class="info-row">
+                    <div class="info-icon">👤</div>
+                    <div><h4>Developer</h4><p>Khushi Singhal</p></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-icon">🎓</div>
+                    <div><h4>Program</h4><p>Master of Computer Applications (MCA) — Final Year</p></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-icon">🚦</div>
+                    <div><h4>Project Type</h4><p>Final Year Project — Smart City Traffic Intelligence System</p></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-icon">🔗</div>
+                    <div><h4>GitHub</h4><p>github.com/Khushi-Singhal562</p></div>
+                </div>
+            </div>
 
-        <h1>About the Project</h1>
-
-        <p>
-            Urban Traffic Hotspot Predictor is a data analysis
-            and machine learning project designed to identify
-            traffic congestion hotspots.
-        </p>
-
-        <h3>Technologies Used</h3>
-
-        <ul>
-            <li>Python</li>
-            <li>Flask</li>
-            <li>MySQL</li>
-            <li>Pandas</li>
-            <li>Scikit-learn</li>
-            <li>HTML, CSS, JavaScript</li>
-            <li>Power BI</li>
-        </ul>
+            <div class="info-card">
+                <h3>✅ Project Features</h3>
+                <div class="feat-checklist">
+                    <div class="feat-check"><i class="fas fa-check-circle"></i><span>User Registration & Login</span></div>
+                    <div class="feat-check"><i class="fas fa-check-circle"></i><span>TomTom API Integration</span></div>
+                    <div class="feat-check"><i class="fas fa-check-circle"></i><span>Interactive Leaflet Map</span></div>
+                    <div class="feat-check"><i class="fas fa-check-circle"></i><span>ML Traffic Prediction</span></div>
+                    <div class="feat-check"><i class="fas fa-check-circle"></i><span>Hotspot Detection</span></div>
+                    <div class="feat-check"><i class="fas fa-check-circle"></i><span>Chart.js Analytics</span></div>
+                    <div class="feat-check"><i class="fas fa-check-circle"></i><span>Traffic Alert System</span></div>
+                    <div class="feat-check"><i class="fas fa-check-circle"></i><span>MySQL Database</span></div>
+                    <div class="feat-check"><i class="fas fa-check-circle"></i><span>Secure Password Hashing</span></div>
+                    <div class="feat-check"><i class="fas fa-check-circle"></i><span>Responsive Design</span></div>
+                </div>
+            </div>
+        </div>
 
     </div>
 
-</body>
-</html>
+    <div class="about-cta">
+        {% if session.user_id %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-gauge-high"></i> Go to Dashboard
+            </a>
+        {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-user-plus"></i> Get Started Free
+            </a>
+            &nbsp;&nbsp;
+            <a href="{{ url_for('login') }}" class="btn btn-secondary btn-lg">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

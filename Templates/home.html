@@ -1,52 +1,516 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Urban Traffic Hotspot Predictor</title>
+{% extends "base.html" %}
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-</head>
+{% block title %}Urban Traffic Hotspot Predictor — Smart City Traffic Intelligence{% endblock %}
 
-<body>
+{% block styles %}
+<style>
+/* ══════════════════════════════════════════════
+   HOME PAGE STYLES
+══════════════════════════════════════════════ */
 
-    <nav>
-        <h2>Urban Traffic Hotspot Predictor</h2>
+/* ── Hero ───────────────────────────────────── */
+.hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #1d4ed8 100%);
+    min-height: 90vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    padding: 80px 5%;
+}
 
-        <div>
-            <a href="/">Home</a>
-            <a href="/about">About</a>
+.hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+        radial-gradient(circle at 20% 50%, rgba(59,130,246,0.18) 0%, transparent 50%),
+        radial-gradient(circle at 80% 30%, rgba(14,165,233,0.14) 0%, transparent 45%),
+        radial-gradient(circle at 60% 80%, rgba(52,211,153,0.08) 0%, transparent 40%);
+    animation: heroGlow 10s ease-in-out infinite alternate;
+}
+
+@keyframes heroGlow {
+    0%   { opacity: 1; transform: scale(1); }
+    100% { opacity: 0.75; transform: scale(1.04); }
+}
+
+.hero-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+}
+
+/* Left text column */
+.hero-left { color: white; }
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 8px 18px;
+    border-radius: 25px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #93c5fd;
+    margin-bottom: 24px;
+    backdrop-filter: blur(4px);
+}
+
+.hero-badge .pulse-dot {
+    width: 8px; height: 8px;
+    background: #22c55e;
+    border-radius: 50%;
+    animation: pulseDot 1.5s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.5; transform: scale(0.75); }
+}
+
+.hero-title {
+    font-size: clamp(32px, 5vw, 54px);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 20px;
+}
+
+.hero-gradient-text {
+    background: linear-gradient(135deg, #60a5fa, #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero-subtitle {
+    font-size: 17px;
+    color: rgba(255,255,255,0.72);
+    line-height: 1.75;
+    margin-bottom: 38px;
+    max-width: 490px;
+}
+
+.hero-buttons { display: flex; gap: 16px; flex-wrap: wrap; }
+
+.btn-hero-primary {
+    background: white; color: #1d4ed8;
+    padding: 15px 32px; border-radius: 10px;
+    font-size: 16px; font-weight: 700;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-flex; align-items: center; gap: 8px;
+}
+
+.btn-hero-primary:hover {
+    background: #f0f9ff; color: #1e40af;
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+}
+
+.btn-hero-secondary {
+    background: rgba(255,255,255,0.1); color: white;
+    padding: 15px 32px; border-radius: 10px;
+    font-size: 16px; font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255,255,255,0.28);
+    display: inline-flex; align-items: center; gap: 8px;
+    backdrop-filter: blur(4px);
+}
+
+.btn-hero-secondary:hover {
+    background: rgba(255,255,255,0.18);
+    color: white;
+    transform: translateY(-3px);
+}
+
+/* Right visual cards column */
+.hero-visual {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.hero-vcard {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 16px;
+    padding: 24px;
+    color: white;
+    transition: all 0.3s ease;
+}
+
+.hero-vcard:hover {
+    background: rgba(255,255,255,0.14);
+    transform: translateY(-4px);
+}
+
+.hero-vcard.c-green  { border-top: 3px solid #22c55e; }
+.hero-vcard.c-blue   { border-top: 3px solid #60a5fa; }
+.hero-vcard.c-orange { border-top: 3px solid #f59e0b; }
+.hero-vcard.c-purple { border-top: 3px solid #a78bfa; }
+
+.vcard-icon  { font-size: 30px; margin-bottom: 10px; }
+.vcard-label { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+.vcard-value { font-size: 24px; font-weight: 800; color: white; }
+
+/* ── Features Section ──────────────────────── */
+.features-section { padding: 90px 5%; background: #f8fafc; }
+.features-container { max-width: 1400px; margin: 0 auto; }
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.feature-card {
+    background: white;
+    border-radius: 20px;
+    padding: 36px 28px;
+    box-shadow: 0 4px 20px rgba(15,23,42,0.06);
+    border: 1px solid #e2e8f0;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.feature-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #1d4ed8, #0ea5e9);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s ease;
+}
+
+.feature-card:hover::before { transform: scaleX(1); }
+
+.feature-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(15,23,42,0.11);
+}
+
+.feat-icon-wrap {
+    width: 60px; height: 60px;
+    border-radius: 15px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    margin-bottom: 22px;
+}
+
+.fi-blue   { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+.fi-green  { background: linear-gradient(135deg, #dcfce7, #bbf7d0); }
+.fi-orange { background: linear-gradient(135deg, #fef3c7, #fde68a); }
+.fi-sky    { background: linear-gradient(135deg, #e0f2fe, #bae6fd); }
+.fi-purple { background: linear-gradient(135deg, #ede9fe, #ddd6fe); }
+.fi-red    { background: linear-gradient(135deg, #fee2e2, #fecaca); }
+
+.feature-card h3 { font-size: 19px; font-weight: 700; color: #0f172a; margin-bottom: 10px; }
+.feature-card p  { font-size: 14px; color: #64748b; line-height: 1.7; }
+
+/* ── Stats Section ─────────────────────────── */
+.stats-section {
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    padding: 80px 5%;
+}
+
+.stats-grid {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 40px;
+    text-align: center;
+}
+
+.stat-item .s-number {
+    font-size: 44px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #60a5fa, #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 10px;
+}
+
+.stat-item .s-label {
+    font-size: 15px;
+    color: rgba(255,255,255,0.62);
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+/* ── How It Works ──────────────────────────── */
+.how-section { padding: 90px 5%; background: white; }
+.how-container { max-width: 1400px; margin: 0 auto; }
+
+.steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px;
+    margin-top: 55px;
+}
+
+.step { text-align: center; }
+
+.step-num {
+    width: 56px; height: 56px;
+    background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 900; color: white;
+    margin: 0 auto 20px;
+    box-shadow: 0 6px 20px rgba(29,78,216,0.35);
+}
+
+.step h3 { font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 10px; }
+.step p  { font-size: 14px; color: #64748b; line-height: 1.7; }
+
+/* ── CTA Section ───────────────────────────── */
+.cta-section { padding: 90px 5%; background: #f8fafc; text-align: center; }
+
+.cta-box { max-width: 680px; margin: 0 auto; }
+
+.cta-box h2 { font-size: clamp(26px, 4vw, 38px); font-weight: 800; color: #0f172a; margin-bottom: 14px; }
+.cta-box p  { font-size: 16px; color: #64748b; margin-bottom: 36px; line-height: 1.75; }
+
+.cta-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+.btn-cta-primary {
+    background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+    color: white; padding: 16px 36px; border-radius: 10px;
+    font-size: 16px; font-weight: 700;
+    text-decoration: none; transition: all 0.3s ease;
+    display: inline-flex; align-items: center; gap: 10px;
+}
+
+.btn-cta-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(29,78,216,0.4);
+    color: white;
+}
+
+.btn-cta-secondary {
+    background: white; color: #1e293b;
+    padding: 16px 36px; border-radius: 10px;
+    font-size: 16px; font-weight: 600;
+    text-decoration: none; transition: all 0.3s ease;
+    display: inline-flex; align-items: center; gap: 10px;
+    border: 1.5px solid #e2e8f0;
+}
+
+.btn-cta-secondary:hover {
+    background: #f1f5f9; color: #0f172a;
+    transform: translateY(-3px);
+}
+
+/* ── Responsive ────────────────────────────── */
+@media (max-width: 1024px) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    .features-grid { grid-template-columns: repeat(2, 1fr); }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 28px; }
+    .steps-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 600px) {
+    .hero { min-height: auto; padding: 60px 5%; }
+    .hero-buttons { flex-direction: column; }
+    .features-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .steps-grid { grid-template-columns: 1fr; }
+    .cta-buttons { flex-direction: column; align-items: center; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══════ HERO ═══════ -->
+<section class="hero">
+    <div class="hero-inner">
+        <div class="hero-left">
+            <div class="hero-badge">
+                <span class="pulse-dot"></span>
+                Live Traffic Monitoring Active
+            </div>
+
+            <h1 class="hero-title">
+                Smart City<br>
+                <span class="hero-gradient-text">Traffic Intelligence</span><br>
+                System
+            </h1>
+
+            <p class="hero-subtitle">
+                Monitor real-time traffic conditions, detect congestion hotspots, and predict
+                traffic levels using Machine Learning — all in one dashboard.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="{{ url_for('register') }}" class="btn-hero-primary">
+                    <i class="fas fa-rocket"></i> Get Started Free
+                </a>
+                <a href="{{ url_for('about') }}" class="btn-hero-secondary">
+                    <i class="fas fa-info-circle"></i> Learn More
+                </a>
+            </div>
         </div>
-    </nav>
 
-    <section class="hero">
+        <div class="hero-visual">
+            <div class="hero-vcard c-green">
+                <div class="vcard-icon">🚀</div>
+                <div class="vcard-label">Live Speed</div>
+                <div class="vcard-value">42 km/h</div>
+            </div>
+            <div class="hero-vcard c-blue">
+                <div class="vcard-icon">📊</div>
+                <div class="vcard-label">Congestion</div>
+                <div class="vcard-value">28%</div>
+            </div>
+            <div class="hero-vcard c-orange">
+                <div class="vcard-icon">🔥</div>
+                <div class="vcard-label">Hotspots</div>
+                <div class="vcard-value">5 Active</div>
+            </div>
+            <div class="hero-vcard c-purple">
+                <div class="vcard-icon">🤖</div>
+                <div class="vcard-label">ML Accuracy</div>
+                <div class="vcard-value">95%+</div>
+            </div>
+        </div>
+    </div>
+</section>
 
-        <h1>Urban Traffic Hotspot Predictor</h1>
-
-        <p>
-            Analyze traffic data and identify areas with high
-            traffic congestion using Data Analytics and Machine Learning.
+<!-- ═══════ FEATURES ═══════ -->
+<section class="features-section">
+    <div class="features-container">
+        <p class="section-label">✨ Powerful Features</p>
+        <h2 class="section-heading">Everything You Need for Traffic Intelligence</h2>
+        <p class="section-desc">
+            A complete urban traffic monitoring platform built with real-world data,
+            machine learning, and real-time API integration.
         </p>
 
-        <!--<a href="/about" class="btn">Explore Project</a>-->
+        <div class="features-grid">
 
-        
-        <a href="{{ url_for('login') }}" class="btn">Login</a>
+            <div class="feature-card">
+                <div class="feat-icon-wrap fi-blue">📡</div>
+                <h3>Live Traffic Monitoring</h3>
+                <p>Real-time traffic data via TomTom API integration. Monitor current speed, free flow speed, and congestion levels instantly — saved directly to MySQL.</p>
+            </div>
 
-    <a href="{{ url_for('register') }}" class="btn">Sign Up</a>
+            <div class="feature-card">
+                <div class="feat-icon-wrap fi-green">🤖</div>
+                <h3>ML Traffic Prediction</h3>
+                <p>RandomForest machine learning model trained on historical traffic data. Enter road conditions and get an instant Low / Medium / High traffic prediction.</p>
+            </div>
 
-    </section>
+            <div class="feature-card">
+                <div class="feat-icon-wrap fi-orange">🔥</div>
+                <h3>Hotspot Detection</h3>
+                <p>Automatically identify high-traffic locations and congestion hotspots. See which areas consistently experience traffic jams with historical pattern analysis.</p>
+            </div>
 
+            <div class="feature-card">
+                <div class="feat-icon-wrap fi-sky">🗺️</div>
+                <h3>Interactive Traffic Map</h3>
+                <p>Leaflet-powered interactive map with color-coded circle markers (Green/Orange/Red) for all monitored locations. Searchable and auto-refreshes every 30 seconds.</p>
+            </div>
 
+            <div class="feature-card">
+                <div class="feat-icon-wrap fi-purple">📈</div>
+                <h3>Traffic Analytics</h3>
+                <p>Chart.js-powered charts showing traffic level distribution (Doughnut), average speeds by level (Bar), and daily traffic trends for the past 7 days (Line chart).</p>
+            </div>
 
-   <!--<section class="home-buttons">
-    <h2>Welcome to Urban Traffic Hotspot Predictor</h2>
+            <div class="feature-card">
+                <div class="feat-icon-wrap fi-red">🚨</div>
+                <h3>Alert System</h3>
+                <p>Color-coded traffic alert system with real-time notifications — RED for high congestion, ORANGE for medium alerts, and GREEN for clear road conditions.</p>
+            </div>
 
-    <p>Analyze traffic hotspots and predict traffic levels using Machine Learning.</p>
+        </div>
+    </div>
+</section>
 
-    
-</section>--> 
+<!-- ═══════ STATS ═══════ -->
+<section class="stats-section">
+    <div class="stats-grid">
+        <div class="stat-item">
+            <div class="s-number">Real-Time</div>
+            <div class="s-label">Traffic Updates via TomTom API</div>
+        </div>
+        <div class="stat-item">
+            <div class="s-number">95%+</div>
+            <div class="s-label">RandomForest ML Model Accuracy</div>
+        </div>
+        <div class="stat-item">
+            <div class="s-number">3</div>
+            <div class="s-label">Traffic Levels: Low, Medium, High</div>
+        </div>
+        <div class="stat-item">
+            <div class="s-number">24/7</div>
+            <div class="s-label">Continuous Traffic Monitoring</div>
+        </div>
+    </div>
+</section>
 
-</body>
-</html>
+<!-- ═══════ HOW IT WORKS ═══════ -->
+<section class="how-section">
+    <div class="how-container">
+        <p class="section-label">📋 Simple 3-Step Process</p>
+        <h2 class="section-heading">How It Works</h2>
+        <p class="section-desc">Start monitoring smart city traffic in just three simple steps.</p>
+
+        <div class="steps-grid">
+            <div class="step">
+                <div class="step-num">1</div>
+                <h3>Register & Login</h3>
+                <p>Create your free account using email and password. Your password is securely hashed and your data is kept private.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <h3>Fetch Live Traffic</h3>
+                <p>Connect to TomTom API with one click and fetch real-time traffic data for Greater Noida. Data is auto-saved to MySQL database.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <h3>Analyze & Predict</h3>
+                <p>Use charts, the interactive map, hotspot analysis, and the ML prediction form to make intelligent traffic decisions.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════ CTA ═══════ -->
+<section class="cta-section">
+    <div class="cta-box">
+        <h2>Ready to Monitor Smart City Traffic? 🚦</h2>
+        <p>
+            Create your free account and get instant access to real-time traffic intelligence,
+            ML-powered predictions, and comprehensive traffic analytics.
+        </p>
+        <div class="cta-buttons">
+            <a href="{{ url_for('register') }}" class="btn-cta-primary">
+                <i class="fas fa-user-plus"></i> Create Free Account
+            </a>
+            <a href="{{ url_for('login') }}" class="btn-cta-secondary">
+                <i class="fas fa-sign-in-alt"></i> Login to Dashboard
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Urban Traffic Hotspot Predictor – Real-time traffic monitoring and ML-powered prediction system for smart cities.">
+
+    <title>{% block title %}Urban Traffic Hotspot Predictor{% endblock %}</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Global Design System -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+
+    <!-- Page-specific styles -->
+    {% block styles %}{% endblock %}
+</head>
+<body>
+
+<!-- ══════════════════ NAVBAR ══════════════════ -->
+<nav class="navbar" id="mainNavbar">
+    <div class="navbar-container">
+
+        <a href="{{ url_for('home') }}" class="navbar-brand">
+            <span class="brand-icon">🚦</span>
+            <span class="brand-text">Urban Traffic <span class="brand-accent">Predictor</span></span>
+        </a>
+
+        <!-- Mobile hamburger button -->
+        <button class="hamburger" id="hamburgerBtn"
+                aria-label="Toggle navigation" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <!-- Navigation links -->
+        <div class="navbar-links" id="navbarLinks">
+
+            {% if session.user_id %}
+            <!-- ── Authenticated Navigation ── -->
+            <a href="{{ url_for('dashboard') }}"
+               class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                <i class="fas fa-gauge-high"></i> Dashboard
+            </a>
+            <a href="{{ url_for('hotspots') }}"
+               class="nav-link {% if request.endpoint == 'hotspots' %}active{% endif %}">
+                <i class="fas fa-fire-flame-curved"></i> Hotspots
+            </a>
+            <a href="{{ url_for('predict') }}"
+               class="nav-link {% if request.endpoint == 'predict' %}active{% endif %}">
+                <i class="fas fa-brain"></i> Predict
+            </a>
+            <a href="{{ url_for('reports') }}"
+               class="nav-link {% if request.endpoint == 'reports' %}active{% endif %}">
+                <i class="fas fa-chart-bar"></i> Reports
+            </a>
+            <a href="{{ url_for('live_map') }}"
+               class="nav-link {% if request.endpoint == 'live_map' %}active{% endif %}">
+                <i class="fas fa-map-location-dot"></i> Live Map
+            </a>
+
+            <div class="nav-divider"></div>
+
+            <span class="nav-user">
+                <i class="fas fa-circle-user"></i>
+                {{ session.user_name }}
+            </span>
+            <a href="{{ url_for('logout') }}" class="btn-logout">
+                <i class="fas fa-right-from-bracket"></i> Logout
+            </a>
+
+            {% else %}
+            <!-- ── Public Navigation ── -->
+            <a href="{{ url_for('home') }}"
+               class="nav-link {% if request.endpoint == 'home' %}active{% endif %}">Home</a>
+            <a href="{{ url_for('about') }}"
+               class="nav-link {% if request.endpoint == 'about' %}active{% endif %}">About</a>
+            <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+            <a href="{{ url_for('register') }}" class="btn-primary-nav">Get Started</a>
+            {% endif %}
+
+        </div>
+    </div>
+</nav>
+
+<!-- ══════════════════ FLASH MESSAGES ══════════════════ -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="flash-container" id="flashContainer">
+            {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">
+                <i class="fas
+                    {% if category == 'success' %}fa-circle-check
+                    {% elif category == 'error'   %}fa-circle-xmark
+                    {% elif category == 'warning' %}fa-triangle-exclamation
+                    {% else %}fa-circle-info{% endif %}">
+                </i>
+                <span>{{ message }}</span>
+                <button class="flash-close"
+                        onclick="this.parentElement.remove()"
+                        aria-label="Dismiss">×</button>
+            </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+<!-- ══════════════════ PAGE CONTENT ══════════════════ -->
+<main class="main-content">
+    {% block content %}{% endblock %}
+</main>
+
+<!-- ══════════════════ FOOTER ══════════════════ -->
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-brand">
+            <span class="footer-logo">🚦</span>
+            <span>Urban Traffic Hotspot Predictor</span>
+        </div>
+        <p class="footer-credit">
+            MCA Final Year Project &nbsp;|&nbsp; Developed by <strong>Khushi Singhal</strong>
+        </p>
+        <p class="footer-tech">
+            Python &middot; Flask &middot; MySQL &middot; TomTom API &middot;
+            RandomForest ML &middot; Leaflet.js &middot; Chart.js
+        </p>
+    </div>
+</footer>
+
+<!-- ══════════════════ BASE SCRIPTS ══════════════════ -->
+<script>
+    // Auto-dismiss flash messages after 5 seconds
+    (function() {
+        var container = document.getElementById('flashContainer');
+        if (container) {
+            setTimeout(function() {
+                container.style.transition = 'opacity 0.5s ease';
+                container.style.opacity   = '0';
+                setTimeout(function() { container.remove(); }, 500);
+            }, 5000);
+        }
+    })();
+
+    // Mobile hamburger toggle
+    var hamburger = document.getElementById('hamburgerBtn');
+    var navLinks  = document.getElementById('navbarLinks');
+    if (hamburger && navLinks) {
+        hamburger.addEventListener('click', function() {
+            var isOpen = navLinks.classList.toggle('open');
+            hamburger.classList.toggle('active');
+            hamburger.setAttribute('aria-expanded', String(isOpen));
+        });
+        document.addEventListener('click', function(e) {
+            if (!hamburger.contains(e.target) && !navLinks.contains(e.target)) {
+                navLinks.classList.remove('open');
+                hamburger.classList.remove('active');
+                hamburger.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
+
+    // Navbar scroll-shadow effect
+    var navbar = document.getElementById('mainNavbar');
+    if (navbar) {
+        window.addEventListener('scroll', function() {
+            navbar.classList.toggle('scrolled', window.scrollY > 10);
+        }, { passive: true });
+    }
+</script>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

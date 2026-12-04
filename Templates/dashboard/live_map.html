@@ -1,212 +1,287 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Live Traffic Map | Urban Traffic</title>
+{% block title %}Live Traffic Map | Urban Traffic Hotspot Predictor{% endblock %}
 
-    <link rel="stylesheet"
-          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% block styles %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+/* ── Live Map page ─────────────────────────── */
+.map-page-header {
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    color: white; padding: 36px 5%;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+}
+.map-page-header h1 { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+.map-page-header p  { color: rgba(255,255,255,0.68); font-size: 14px; }
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/dashboard.css') }}">
+.map-status-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(34,197,94,0.18); color: #4ade80;
+    padding: 8px 16px; border-radius: 20px;
+    font-size: 13px; font-weight: 600;
+    border: 1px solid rgba(34,197,94,0.3);
+}
+.map-status-badge .dot {
+    width: 7px; height: 7px;
+    background: #22c55e; border-radius: 50%;
+    animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse {
+    0%,100% { opacity:1; transform:scale(1); }
+    50%      { opacity:0.5; transform:scale(0.7); }
+}
 
-    <style>
-        body {
-            margin: 0;
-            background: #0b1120;
-            color: #f1f5f9;
-            font-family: Arial, sans-serif;
-        }
+.map-page-body { max-width: 1400px; margin: 0 auto; padding: 32px 5%; }
 
-        .map-container {
-            padding: 25px;
-        }
+.map-controls {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 18px; flex-wrap: wrap;
+}
 
-        .map-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
+.map-controls input {
+    flex: 1; min-width: 200px;
+    padding: 11px 16px;
+    border: 1.5px solid #e2e8f0; border-radius: 8px;
+    font-size: 14px; font-family: inherit; outline: none;
+    transition: border-color 0.2s;
+}
+.map-controls input:focus { border-color: #1d4ed8; }
 
-        .map-header h1 {
-            margin: 0;
-            font-size: 28px;
-        }
+.map-controls button {
+    padding: 11px 20px;
+    background: #1d4ed8; color: white;
+    border: none; border-radius: 8px; cursor: pointer;
+    font-size: 14px; font-weight: 600; font-family: inherit;
+    transition: all 0.2s;
+}
+.map-controls button:hover { background: #1e40af; transform: translateY(-1px); }
 
-        .map-header p {
-            color: #94a3b8;
-        }
+/* Map frame */
+.map-frame {
+    background: white; border-radius: 20px; padding: 20px;
+    box-shadow: 0 4px 20px rgba(15,23,42,0.08);
+    border: 1px solid #e2e8f0; margin-bottom: 24px;
+}
 
-        .map-status {
-            background: #172554;
-            color: #93c5fd;
-            padding: 10px 16px;
-            border-radius: 20px;
-        }
+#trafficMap {
+    width: 100%; height: 580px;
+    border-radius: 12px; z-index: 1;
+}
 
-        .map-card {
-            background: #111827;
-            padding: 15px;
-            border-radius: 16px;
-            border: 1px solid #263244;
-        }
+.map-legend {
+    display: flex; flex-wrap: wrap; gap: 20px;
+    padding: 16px 4px 4px;
+    color: #475569; font-size: 14px;
+}
+.map-legend span { display: flex; align-items: center; gap: 7px; }
+.leg-dot { width: 13px; height: 13px; border-radius: 50%; display: inline-block; }
+.leg-dot.low    { background: #22c55e; }
+.leg-dot.medium { background: #f59e0b; }
+.leg-dot.high   { background: #ef4444; }
 
-        #trafficMap {
-            width: 100%;
-            height: 570px;
-            border-radius: 12px;
-            z-index: 1;
-        }
+/* Stats strip */
+.map-stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px; margin-bottom: 24px;
+}
+.mstat {
+    background: white; border-radius: 14px; padding: 18px;
+    box-shadow: 0 3px 12px rgba(15,23,42,0.07); border: 1px solid #e2e8f0;
+    text-align: center; border-top: 4px solid;
+    transition: transform 0.2s;
+}
+.mstat:hover { transform: translateY(-3px); }
+.mstat.b1 { border-top-color: #22c55e; }
+.mstat.b2 { border-top-color: #3b82f6; }
+.mstat.b3 { border-top-color: #f59e0b; }
+.mstat.b4 { border-top-color: #ef4444; }
+.mstat-icon  { font-size: 22px; margin-bottom: 6px; }
+.mstat-label { font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+.mstat-value { font-size: 22px; font-weight: 800; color: #0f172a; margin-top: 4px; }
 
-        .legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 18px;
-            padding: 18px 5px 5px;
-            color: #cbd5e1;
-        }
+.map-note { font-size: 13px; color: #94a3b8; margin-top: 10px; }
 
-        .legend span {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-        }
+@media(max-width:900px) { .map-stats-strip { grid-template-columns: repeat(2,1fr); } }
+@media(max-width:480px) { #trafficMap { height: 400px; } }
+</style>
+{% endblock %}
 
-        .dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-        }
+{% block content %}
 
-        .low { background: #22c55e; }
-        .medium { background: #f59e0b; }
-        .high { background: #ef4444; }
-
-        .map-note {
-            margin-top: 15px;
-            color: #94a3b8;
-            font-size: 13px;
-        }
-
-        .back-link {
-            color: #60a5fa;
-            text-decoration: none;
-        }
-    </style>
-</head>
-
-<body>
-
-<nav class="navbar">
-    <div class="logo">Urban Traffic Hotspot Predictor</div>
-
-    <div class="nav-links">
-        <a href="{{ url_for('dashboard') }}">Dashboard</a>
-        <a href="{{ url_for('hotspots') }}">Hotspots</a>
-        <a href="{{ url_for('logout') }}">Logout</a>
+<!-- Header -->
+<div class="map-page-header">
+    <div>
+        <h1>🗺️ Live Traffic Map</h1>
+        <p>Real-time interactive traffic monitoring for Greater Noida &amp; Delhi NCR</p>
     </div>
-</nav>
+    <div class="map-status-badge">
+        <span class="dot"></span> Map Connected
+    </div>
+</div>
 
-<div class="map-container">
+<div class="map-page-body">
 
-    <div class="map-header">
-        <div>
-            <h1>Live Traffic Map</h1>
-            <p>Interactive traffic monitoring map</p>
+    <!-- Stats strip (dynamic via API) -->
+    <div class="map-stats-strip">
+        <div class="mstat b1">
+            <div class="mstat-icon">🟢</div>
+            <div class="mstat-label">Low Traffic Zones</div>
+            <div class="mstat-value" id="countLow">—</div>
         </div>
-
-        <div class="map-status">
-            Map Connected
+        <div class="mstat b2">
+            <div class="mstat-icon">📍</div>
+            <div class="mstat-label">Locations on Map</div>
+            <div class="mstat-value" id="countTotal">—</div>
+        </div>
+        <div class="mstat b3">
+            <div class="mstat-icon">🟡</div>
+            <div class="mstat-label">Medium Traffic Zones</div>
+            <div class="mstat-value" id="countMedium">—</div>
+        </div>
+        <div class="mstat b4">
+            <div class="mstat-icon">🔴</div>
+            <div class="mstat-label">High Traffic Zones</div>
+            <div class="mstat-value" id="countHigh">—</div>
         </div>
     </div>
 
-    <div class="map-card">
+    <!-- Map controls -->
+    <div class="map-controls">
+        <input type="text" id="mapSearch" placeholder="🔍  Search location e.g. Greater Noida">
+        <button onclick="searchLocation()">Search</button>
+        <button onclick="loadMapData()" style="background:#0ea5e9;">
+            🔄 Refresh Map
+        </button>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary" style="text-decoration:none;">
+            ← Dashboard
+        </a>
+    </div>
+
+    <!-- Map frame -->
+    <div class="map-frame">
         <div id="trafficMap"></div>
 
-        <div class="legend">
-            <span><i class="dot low"></i>Low Traffic</span>
-            <span><i class="dot medium"></i>Medium Traffic</span>
-            <span><i class="dot high"></i>High Traffic</span>
+        <div class="map-legend">
+            <span><span class="leg-dot low"></span>  Low Traffic</span>
+            <span><span class="leg-dot medium"></span>  Medium Traffic</span>
+            <span><span class="leg-dot high"></span>  High Traffic</span>
         </div>
-    </div>
 
-    <p class="map-note">
-        Note: Current markers are sample visualization only.
-        Real traffic data integration will be added in the next step.
-    </p>
+        <p class="map-note" id="mapMessage">
+            Loading live traffic data from database…
+        </p>
+    </div>
 
 </div>
 
+{% endblock %}
+
+{% block scripts %}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
 <script>
-    // Map centered on Delhi NCR
-    const map = L.map("trafficMap").setView([28.6139, 77.2090], 11);
+    var map = L.map("trafficMap").setView([28.5200, 77.3800], 11);
 
-    // OpenStreetMap free map layer
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: '&copy; OpenStreetMap contributors',
+        attribution: "&copy; OpenStreetMap contributors",
         maxZoom: 19
     }).addTo(map);
 
-    // SAMPLE locations: visualization only, not live traffic
-    const sampleTraffic = [
-        {
-            name: "Connaught Place",
-            lat: 28.6315,
-            lng: 77.2167,
-            level: "High"
-        },
-        {
-            name: "India Gate",
-            lat: 28.6129,
-            lng: 77.2295,
-            level: "Medium"
-        },
-        {
-            name: "Noida Sector 18",
-            lat: 28.5700,
-            lng: 77.3219,
-            level: "High"
-        },
-        {
-            name: "Greater Noida",
-            lat: 28.4744,
-            lng: 77.5040,
-            level: "Low"
-        }
-    ];
+    var allLocations = [];
 
     function getColor(level) {
-        if (level === "High") return "#ef4444";
+        if (level === "High")   return "#ef4444";
         if (level === "Medium") return "#f59e0b";
         return "#22c55e";
     }
 
-    sampleTraffic.forEach(function (traffic) {
-        const marker = L.circleMarker(
-            [traffic.lat, traffic.lng],
-            {
-                radius: 10,
-                color: getColor(traffic.level),
-                fillColor: getColor(traffic.level),
-                fillOpacity: 0.85,
-                weight: 2
+    async function loadMapData() {
+        var msg = document.getElementById("mapMessage");
+        msg.textContent = "Refreshing map data…";
+
+        try {
+            var response = await fetch("/api/traffic-data");
+            if (!response.ok) throw new Error("Failed to load traffic data");
+            var data = await response.json();
+
+            allLocations = Array.isArray(data) ? data : [];
+
+            // Clear existing markers
+            map.eachLayer(function(layer) {
+                if (layer instanceof L.CircleMarker) map.removeLayer(layer);
+            });
+
+            var countLow = 0, countMedium = 0, countHigh = 0;
+
+            allLocations.forEach(function(loc) {
+                var lat = Number(loc.latitude);
+                var lng = Number(loc.longitude);
+
+                if (
+                    !Number.isFinite(lat) || !Number.isFinite(lng) ||
+                    lat < -90 || lat > 90 || lng < -180 || lng > 180
+                ) return;
+
+                var level = loc.traffic_level || "Low";
+                if (level === "High")   countHigh++;
+                else if (level === "Medium") countMedium++;
+                else countLow++;
+
+                var marker = L.circleMarker([lat, lng], {
+                    radius: 11,
+                    color: getColor(level),
+                    fillColor: getColor(level),
+                    fillOpacity: 0.85,
+                    weight: 3
+                }).addTo(map);
+
+                marker.bindPopup(
+                    "<b>" + (loc.location || "Unknown") + "</b><br>" +
+                    "<b>Traffic Level:</b> " + level + "<br>" +
+                    "<b>Avg Speed:</b> " + (Number(loc.average_speed || 0).toFixed(1)) + " km/h<br>" +
+                    "<b>Density:</b> " + (Number(loc.traffic_density || 0).toFixed(1)) + "%<br>" +
+                    "<b>Vehicles:</b> " + (loc.vehicle_count ?? "—")
+                );
+            });
+
+            document.getElementById("countLow").textContent    = countLow;
+            document.getElementById("countMedium").textContent = countMedium;
+            document.getElementById("countHigh").textContent   = countHigh;
+            document.getElementById("countTotal").textContent  = allLocations.length;
+
+            msg.textContent = allLocations.length > 0
+                ? "✅ Showing " + allLocations.length + " traffic location(s) from database."
+                : "No traffic data yet. Fetch live traffic from the Dashboard.";
+
+        } catch (err) {
+            msg.textContent = "❌ " + err.message;
+            console.error("Map load error:", err);
+        }
+    }
+
+    function searchLocation() {
+        var query = document.getElementById("mapSearch").value.toLowerCase().trim();
+        if (!query) { alert("Please enter a location name."); return; }
+
+        var found = allLocations.find(function(loc) {
+            return (loc.location || "").toLowerCase().includes(query);
+        });
+
+        if (found) {
+            var lat = Number(found.latitude);
+            var lng = Number(found.longitude);
+            if (Number.isFinite(lat) && Number.isFinite(lng)) {
+                map.setView([lat, lng], 15);
+            } else {
+                alert("Invalid coordinates for this location.");
             }
-        ).addTo(map);
+        } else {
+            alert("Location not found in database!");
+        }
+    }
 
-        marker.bindPopup(`
-            <b>${traffic.name}</b><br>
-            Traffic Level: ${traffic.level}<br>
-            <small>Sample marker - not live data</small>
-        `);
-    });
+    // Load data on page open + auto-refresh every 60s
+    loadMapData();
+    setInterval(loadMapData, 60000);
 </script>
-
-</body>
-</html>
+{% endblock %}

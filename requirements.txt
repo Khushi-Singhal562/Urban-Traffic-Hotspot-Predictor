@@ -1,13 +1,16 @@
+# ── Core Framework ────────────────────────────────────────────────────────────
+Flask>=3.0.0
+Werkzeug>=3.0.0
+gunicorn>=21.2.0
+python-dotenv>=1.0.0
 
-Flask
-pandas
-numpy
-scikit-learn
-mysql-connector-python
-matplotlib
-seaborn
-plotly
-joblib
-openpyxl
-requests
-python-dotenv
+# ── Database ──────────────────────────────────────────────────────────────────
+mysql-connector-python>=9.5.0
+
+# ── Data Science / ML (Python 3.14 compatible versions) ──────────────────────
+numpy>=2.3.0
+pandas>=2.3.3
+scikit-learn>=1.8.0
+
+# ── Utilities ─────────────────────────────────────────────────────────────────
+requests>=2.31.0

@@ -1,99 +1,238 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "base.html" %}
 
-    <title>Traffic Reports</title>
+{% block title %}Traffic Reports | Urban Traffic Hotspot Predictor{% endblock %}
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            margin: 0;
-            padding: 25px;
-        }
+{% block styles %}
+<style>
+/* ── Reports page ─────────────────────────── */
+.reports-header {
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    color: white; padding: 48px 5%;
+}
+.reports-header h1 { font-size: 30px; font-weight: 800; margin-bottom: 8px; }
+.reports-header p  { color: rgba(255,255,255,0.68); font-size: 15px; }
 
-        h1 {
-            text-align: center;
-            color: #1e3a8a;
-        }
+.reports-body { max-width: 1400px; margin: 0 auto; padding: 40px 5%; }
 
-        .table-container {
-            overflow-x: auto;
-            background: white;
-            padding: 15px;
-            border-radius: 10px;
-        }
+/* Summary strip */
+.report-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 32px;
+}
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
+.rstat {
+    background: white; border-radius: 14px; padding: 20px;
+    box-shadow: 0 3px 12px rgba(15,23,42,0.07);
+    border: 1px solid #e2e8f0; text-align: center;
+    border-top: 4px solid;
+    transition: transform 0.2s;
+}
+.rstat:hover { transform: translateY(-3px); }
+.rstat.blue   { border-top-color: #3b82f6; }
+.rstat.green  { border-top-color: #22c55e; }
+.rstat.orange { border-top-color: #f59e0b; }
+.rstat.red    { border-top-color: #ef4444; }
 
-        th, td {
-            padding: 12px;
-            border: 1px solid #ddd;
-            text-align: center;
-        }
+.rstat .rstat-label { font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.rstat .rstat-value { font-size: 28px; font-weight: 800; color: #0f172a; }
 
-        th {
-            background: #2563eb;
-            color: white;
-        }
+/* Filter bar */
+.filter-bar {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px; flex-wrap: wrap;
+}
 
-        tr:nth-child(even) {
-            background: #f8fafc;
-        }
+.filter-bar input {
+    flex: 1; min-width: 200px;
+    padding: 10px 16px;
+    border: 1.5px solid #e2e8f0; border-radius: 8px;
+    font-size: 14px; font-family: inherit; outline: none;
+    transition: border-color 0.2s;
+}
 
-        .back {
-            display: inline-block;
-            margin-bottom: 20px;
-            text-decoration: none;
-            color: #2563eb;
-        }
-    </style>
-</head>
+.filter-bar input:focus { border-color: #1d4ed8; }
 
-<body>
+.filter-bar select {
+    padding: 10px 16px; border: 1.5px solid #e2e8f0;
+    border-radius: 8px; font-size: 14px; font-family: inherit;
+    outline: none; cursor: pointer; background: white;
+    transition: border-color 0.2s;
+}
 
-    <a class="back" href="/dashboard">← Back to Dashboard</a>
+.filter-bar select:focus { border-color: #1d4ed8; }
 
-    <h1>Traffic Reports</h1>
+/* Table wrapper */
+.reports-table-wrap {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.07);
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+}
 
-    <div class="table-container">
-        <table>
+.reports-table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+
+.reports-table-wrap th {
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    color: white;
+    padding: 14px 16px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.reports-table-wrap td {
+    padding: 13px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 14px;
+    color: #334155;
+}
+
+.reports-table-wrap tbody tr:hover { background: #f8faff; }
+.reports-table-wrap tbody tr:last-child td { border-bottom: none; }
+
+.empty-row td { text-align: center; padding: 48px; color: #94a3b8; font-size: 15px; }
+
+/* Traffic level pills */
+.pill { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.pill-high   { background: #fee2e2; color: #991b1b; }
+.pill-medium { background: #fef3c7; color: #92400e; }
+.pill-low    { background: #dcfce7; color: #166534; }
+
+/* Back link */
+.back-row { margin-top: 24px; }
+
+@media (max-width: 1024px) { .report-stats { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px)  { .report-stats { grid-template-columns: 1fr 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="reports-header">
+    <h1><i class="fas fa-chart-bar"></i> Traffic Reports</h1>
+    <p>Complete historical log of all traffic records stored in the database</p>
+</div>
+
+<div class="reports-body">
+
+    <!-- Summary stats -->
+    {% set total  = traffic_records | length %}
+    {% set highs  = traffic_records | selectattr('traffic_level', 'equalto', 'High')   | list | length %}
+    {% set meds   = traffic_records | selectattr('traffic_level', 'equalto', 'Medium') | list | length %}
+    {% set lows   = traffic_records | selectattr('traffic_level', 'equalto', 'Low')    | list | length %}
+
+    <div class="report-stats">
+        <div class="rstat blue">
+            <div class="rstat-label">Total Records</div>
+            <div class="rstat-value">{{ total }}</div>
+        </div>
+        <div class="rstat red">
+            <div class="rstat-label">High Traffic</div>
+            <div class="rstat-value">{{ highs }}</div>
+        </div>
+        <div class="rstat orange">
+            <div class="rstat-label">Medium Traffic</div>
+            <div class="rstat-value">{{ meds }}</div>
+        </div>
+        <div class="rstat green">
+            <div class="rstat-label">Low Traffic</div>
+            <div class="rstat-value">{{ lows }}</div>
+        </div>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+        <input type="text" id="searchInput"
+               placeholder="🔍  Search by location…"
+               oninput="filterTable()">
+        <select id="levelFilter" onchange="filterTable()">
+            <option value="">All Traffic Levels</option>
+            <option value="High">🔴 High</option>
+            <option value="Medium">🟡 Medium</option>
+            <option value="Low">🟢 Low</option>
+        </select>
+    </div>
+
+    <!-- Table -->
+    <div class="reports-table-wrap" style="overflow-x:auto;">
+        <table id="reportsTable">
             <thead>
                 <tr>
                     <th>Location</th>
                     <th>Date</th>
                     <th>Time</th>
-                    <th>Vehicle Count</th>
-                    <th>Average Speed</th>
-                    <th>Traffic Density</th>
+                    <th>Vehicles</th>
+                    <th>Avg Speed</th>
+                    <th>Density</th>
                     <th>Traffic Level</th>
                 </tr>
             </thead>
-
             <tbody>
                 {% for record in traffic_records %}
                 <tr>
-                    <td>{{ record.location }}</td>
+                    <td><i class="fas fa-location-dot" style="color:#1d4ed8;margin-right:6px;"></i>{{ record.location }}</td>
                     <td>{{ record.date }}</td>
                     <td>{{ record.time }}</td>
-                    <td>{{ record.vehicle_count }}</td>
-                    <td>{{ record.average_speed }}</td>
-                    <td>{{ record.traffic_density }}</td>
-                    <td>{{ record.traffic_level }}</td>
+                    <td>{{ record.vehicle_count if record.vehicle_count is not none else '—' }}</td>
+                    <td>{{ record.average_speed if record.average_speed is not none else '—' }} km/h</td>
+                    <td>{{ record.traffic_density if record.traffic_density is not none else '—' }}</td>
+                    <td>
+                        {% if record.traffic_level == 'High' %}
+                            <span class="pill pill-high">🔴 High</span>
+                        {% elif record.traffic_level == 'Medium' %}
+                            <span class="pill pill-medium">🟡 Medium</span>
+                        {% else %}
+                            <span class="pill pill-low">🟢 Low</span>
+                        {% endif %}
+                    </td>
                 </tr>
                 {% else %}
-                <tr>
-                    <td colspan="7">No traffic records found.</td>
+                <tr class="empty-row">
+                    <td colspan="7">
+                        <i class="fas fa-database" style="font-size:28px;color:#cbd5e1;display:block;margin-bottom:10px;"></i>
+                        No traffic records found. Fetch live traffic from the dashboard to get started.
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 
-</body>
-</html>
+    <!-- Back link -->
+    <div class="back-row">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterTable() {
+    var search = document.getElementById('searchInput').value.toLowerCase();
+    var level  = document.getElementById('levelFilter').value;
+    var rows   = document.querySelectorAll('#reportsTable tbody tr:not(.empty-row)');
+
+    rows.forEach(function(row) {
+        var location   = (row.cells[0] ? row.cells[0].textContent.toLowerCase() : '');
+        var rowLevel   = (row.cells[6] ? row.cells[6].textContent.trim() : '');
+        var matchSearch = location.includes(search);
+        var matchLevel  = !level || rowLevel.includes(level);
+        row.style.display = (matchSearch && matchLevel) ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}

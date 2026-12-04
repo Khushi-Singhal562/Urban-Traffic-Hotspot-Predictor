@@ -1,64 +1,125 @@
-<!DOCTYPE html>
-<html>
+{% extends "base.html" %}
 
-<head>
+{% block title %}Login | Urban Traffic Hotspot Predictor{% endblock %}
 
-    <title>Login</title>
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/auth.css') }}">
+{% block content %}
+<div class="auth-wrapper">
 
-</head>
+    <!-- ══ Left Branding Panel ══ -->
+    <div class="auth-left">
+        <div class="auth-left-content">
+            <span class="auth-logo">🚦</span>
+            <h1>Urban Traffic<br>Hotspot Predictor</h1>
+            <p>Real-time traffic intelligence powered by Machine Learning and TomTom Live API.</p>
 
-<body>
+            <div class="auth-features">
+                <div class="auth-feature">
+                    <span class="auth-feature-icon">📡</span>
+                    <span>Real-time TomTom Traffic Data</span>
+                </div>
+                <div class="auth-feature">
+                    <span class="auth-feature-icon">🤖</span>
+                    <span>ML-Powered Traffic Prediction</span>
+                </div>
+                <div class="auth-feature">
+                    <span class="auth-feature-icon">🗺️</span>
+                    <span>Interactive Leaflet Traffic Map</span>
+                </div>
+                <div class="auth-feature">
+                    <span class="auth-feature-icon">📊</span>
+                    <span>Analytics &amp; Traffic Reports</span>
+                </div>
+            </div>
+        </div>
+    </div>
 
-<div class="auth-container">
+    <!-- ══ Right Form Panel ══ -->
+    <div class="auth-right">
+        <div class="auth-form-container">
 
-    <h1>Welcome Back</h1>
+            <div class="auth-form-header">
+                <h2>Welcome Back 👋</h2>
+                <p>Login to your traffic monitoring dashboard</p>
+            </div>
 
-    <p>Login to Urban Traffic Hotspot Predictor</p>
+            <form method="POST" action="{{ url_for('login') }}" id="loginForm" novalidate>
 
+                <div class="form-group">
+                    <label class="form-label" for="email">
+                        <i class="fas fa-envelope"></i> Email Address
+                    </label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        class="form-control"
+                        placeholder="Enter your email"
+                        required
+                        autocomplete="email"
+                    >
+                </div>
 
-    <form method="POST" action="{{ url_for('login') }}">
+                <div class="form-group">
+                    <label class="form-label" for="password">
+                        <i class="fas fa-lock"></i> Password
+                    </label>
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="form-control"
+                            placeholder="Enter your password"
+                            required
+                            autocomplete="current-password"
+                        >
+                        <button type="button" class="password-toggle"
+                                onclick="togglePassword('password', this)"
+                                aria-label="Toggle password visibility">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
 
-        <label>Email</label>
+                <button type="submit" class="btn btn-primary btn-block btn-lg" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> Login to Dashboard
+                </button>
 
-        <input
-            type="email"
-            name="email"
-            placeholder="Enter your email"
-            required
-        >
+            </form>
 
+            <div class="auth-footer">
+                <p>Don't have an account? <a href="{{ url_for('register') }}">Create account</a></p>
+            </div>
 
-        <label>Password</label>
-
-        <input
-            type="password"
-            name="password"
-            placeholder="Enter password"
-            required
-        >
-
-
-        <button type="submit">
-            Login
-        </button>
-
-    </form>
-
-
-    <p>
-        Don't have an account?
-
-        <a href="{{ url_for('register') }}">
-            Register
-        </a>
-
-    </p>
+        </div>
+    </div>
 
 </div>
+{% endblock %}
 
-</body>
+{% block scripts %}
+<script>
+function togglePassword(fieldId, btn) {
+    var input = document.getElementById(fieldId);
+    var icon  = btn.querySelector('i');
+    if (input.type === 'password') {
+        input.type   = 'text';
+        icon.className = 'fas fa-eye-slash';
+    } else {
+        input.type   = 'password';
+        icon.className = 'fas fa-eye';
+    }
+}
 
-</html>
+// Show loading state on submit
+document.getElementById('loginForm').addEventListener('submit', function() {
+    var btn = document.getElementById('loginBtn');
+    btn.innerHTML  = '<span class="spinner"></span> Logging in…';
+    btn.disabled   = true;
+});
+</script>
+{% endblock %}

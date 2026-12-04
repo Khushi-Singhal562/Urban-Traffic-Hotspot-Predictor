@@ -1,54 +1,208 @@
-body {
-    font-family: Arial, sans-serif;
-    background: #f4f7fb;
-    margin: 0;
+/* ================================================================
+   AUTH.CSS — Login & Register Pages
+   Split-screen professional design
+   ================================================================ */
+
+.auth-wrapper {
+    display: flex;
+    min-height: calc(100vh - 68px); /* full height minus navbar */
 }
 
-.auth-container {
-    width: 400px;
-    margin: 80px auto;
-    background: white;
-    padding: 35px;
-    border-radius: 12px;
-    box-shadow: 0 5px 20px #ccc;
+/* ── Left Panel (Branding) ───────────────────────────────────── */
+
+.auth-left {
+    flex: 0 0 420px;
+    background: linear-gradient(145deg, #0f172a 0%, #1e3a8a 50%, #1d4ed8 100%);
+    padding: 60px 48px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
 }
 
-h1 {
-    text-align: center;
+.auth-left::before {
+    content: '';
+    position: absolute;
+    top: -30%;
+    right: -25%;
+    width: 65%;
+    height: 65%;
+    background: radial-gradient(circle, rgba(96,165,250,0.18) 0%, transparent 60%);
+    pointer-events: none;
 }
 
-p {
-    text-align: center;
+.auth-left::after {
+    content: '';
+    position: absolute;
+    bottom: -20%;
+    left: -20%;
+    width: 55%;
+    height: 55%;
+    background: radial-gradient(circle, rgba(52,211,153,0.12) 0%, transparent 60%);
+    pointer-events: none;
 }
 
-label {
-    display: block;
-    margin-top: 15px;
-    font-weight: bold;
-}
-
-input {
-    width: 100%;
-    padding: 12px;
-    margin-top: 7px;
-    box-sizing: border-box;
-}
-
-button {
-    width: 100%;
-    padding: 12px;
-    margin-top: 20px;
-    background: #1769e0;
+.auth-left-content {
+    position: relative;
+    z-index: 1;
     color: white;
+}
+
+.auth-logo {
+    font-size: 54px;
+    margin-bottom: 18px;
+    display: block;
+}
+
+.auth-left-content h1 {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 14px;
+    line-height: 1.25;
+    color: white;
+}
+
+.auth-left-content > p {
+    font-size: 15px;
+    color: rgba(255,255,255,0.68);
+    line-height: 1.75;
+    margin-bottom: 36px;
+}
+
+.auth-features {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.auth-feature {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 14px;
+    color: rgba(255,255,255,0.78);
+    font-weight: 500;
+}
+
+.auth-feature-icon {
+    font-size: 20px;
+    width: 36px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+/* ── Right Panel (Form) ──────────────────────────────────────── */
+
+.auth-right {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px;
+    background: #f8fafc;
+}
+
+.auth-form-container {
+    width: 100%;
+    max-width: 400px;
+}
+
+.auth-form-header {
+    margin-bottom: 30px;
+}
+
+.auth-form-header h2 {
+    font-size: 26px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 7px;
+}
+
+.auth-form-header p {
+    font-size: 14px;
+    color: #64748b;
+}
+
+/* ── Password Toggle ─────────────────────────────────────────── */
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper .form-control {
+    padding-right: 46px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
     border: none;
-    border-radius: 6px;
     cursor: pointer;
+    color: #94a3b8;
+    font-size: 15px;
+    padding: 4px;
+    transition: color 0.2s;
+    line-height: 1;
 }
 
-button:hover {
-    background: #1255b8;
+.password-toggle:hover { color: #475569; }
+
+/* ── Password Strength ───────────────────────────────────────── */
+
+.password-strength {
+    margin-top: 8px;
+    display: flex;
+    gap: 4px;
+    align-items: center;
 }
 
-a {
-    color: #1769e0;
+.strength-bar {
+    flex: 1;
+    height: 3px;
+    background: #e2e8f0;
+    border-radius: 2px;
+    transition: background 0.3s;
+}
+
+.strength-bar.active.weak   { background: #ef4444; }
+.strength-bar.active.fair   { background: #f59e0b; }
+.strength-bar.active.strong { background: #22c55e; }
+
+.strength-text {
+    font-size: 11px;
+    color: #94a3b8;
+    white-space: nowrap;
+    min-width: 48px;
+    text-align: right;
+    font-weight: 600;
+}
+
+/* ── Auth Footer ─────────────────────────────────────────────── */
+
+.auth-footer {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 14px;
+    color: #64748b;
+}
+
+.auth-footer a {
+    color: #1d4ed8;
+    font-weight: 600;
+}
+
+.auth-footer a:hover { color: #1e40af; }
+
+/* ── Responsive ──────────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+    .auth-left { display: none; }
+    .auth-right { padding: 40px 24px; }
+}
+
+@media (max-width: 480px) {
+    .auth-right { padding: 32px 20px; align-items: flex-start; padding-top: 36px; }
 }

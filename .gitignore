@@ -1,7 +1,61 @@
-
+# ─── Environment & Secrets ─────────────────────────────────────
 .env
+.env.*
+!.env.example
+
+# ─── Python Virtual Environment ────────────────────────────────
 venv/
 .venv/
+env/
+ENV/
+
+# ─── Python Cache ──────────────────────────────────────────────
 __pycache__/
+*.py[cod]
 *.pyc
+*.pyo
+*.pyd
+
+# ─── Python Packages ───────────────────────────────────────────
+*.egg
+*.egg-info/
+dist/
+build/
+*.so
+
+# ─── IDE / Editor ──────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
+
+# ─── OS Generated ──────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# ─── Logs ──────────────────────────────────────────────────────
 *.log
+logs/
+
+# ─── Jupyter Notebooks ─────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb
+
+# ─── Temporary Files ───────────────────────────────────────────
+*.tmp
+*.temp
+*.bak
+
+# ─── Test / Scratch Scripts ────────────────────────────────────
+test_railway_connection.py
+railway_credentials.txt
+
+# ─── NOTE: models/ folder is intentionally NOT ignored ─────────
+# models/traffic_model.pkl and models/feature_columns.pkl must
+# be committed to GitHub so Render can run ML predictions.
+# They are small (< 1 MB) and contain no sensitive data.
